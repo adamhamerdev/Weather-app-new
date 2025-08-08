@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Weather app 2.0</title>
+    <style>
+      *{
+        margin: 0;
+        padding: 0;
+        outline: 0;
+        font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+        font-weight: 500;
+      }
+      body{
+        background-color: rgb(88, 85, 85);
+      }
+
+      .card{
+        margin: 50px auto 0;
+        width: 700px  ;
+        background-image:linear-gradient(to bottom right,rgb(69, 233, 255), rgb(214, 109, 255)) ;
+        border: 1px transparent;
+        border-radius: 50px;
+        
+      }
+      .header{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 25px ;
+      }
+
+      .header input{
+        border: 1px transparent;
+        border-radius: 20px;
+        padding: 8px 18px;
+        margin: 0 10px;
+        font-size: 26px;
+        width: 100%;
+      }
+
+      .invalid-msg {
+        position: relative;
+        bottom: 20px;
+        left: 50px;
+        color: white;
+        display: none ;
+      }
+      .search-button{
+        height: 45px;
+        width: 54px;
+        border: 1px transparent;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+
+      .search-button img {
+        height: 19px;
+        
+      }
+
+      .weather {
+        width: 680px;
+        margin: 20px auto 20px;
+        text-align: center;
+        display: none ;
+
+      }
+
+      .weather img {
+        height: 120px;
+        margin-bottom: 20px;
+
+      }
+
+      .weather h1{
+        font-size: 60px;
+        margin: 20px 0;
+      }
+
+      .weather h3{
+        margin: -25px 0 40px;
+        font-size: 33px;
+        
+      }
+
+      .weather h2 {
+        font-size: 40px;
+        margin: 20px 0;
+      }
+
+      .weather-state{
+        padding: 60px 0px ;
+        display: flex;
+        justify-content: space-between;
+
+        
+      }
+
+      .wind-col , .humidity-col{
+        font-size: 22px;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+
+      }
+
+      .wind-col img , .humidity-col img{
+        margin:0;
+        height: 35px ;
+      }
+
+
+
+      .temp-chart {
+
+        margin-bottom: 20px;
+
+        
+      }
+
+
+
+
+
+
+
+
+      
+
+    </style>
+  </head>
+  <body>
+
+    <div class="card">
+      <div class="header">
+        <input type="text" placeholder="Enter city name here" class="input-box">
+        <button class="search-button"><img src="new icons/search2.png"></button>
+      </div>
+      <div class="invalid-msg">Invalid city name... Try again.</div>
+      <div class="weather">
+        <img src="new icons/sun.png"  class="weather-icon">
+        <h1 class="temperature">35°C</h1>
+        <h3 class="condition">Sunny</h3>
+        <h2 class="city">New York</h2>  
+        <div class="weather-state">
+          <div class="humidity-col">
+            <img src="new icons/humidity.png">
+            <p>Humidity : Dry</p>
+          </div>
+          <div class="wind-col">
+            <img src="new icons/wind.png">
+            <p>Wind speed : 35 km/H</p>
+          </div>
+        </div>
+        <canvas class="temp-chart" ></canvas>
+      </div>
+    </div>
+    
+
+
+
+
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+    <script src="External-libaries/chart.umd.js" ></script>
+    <script>
+      //getting the current time
+      const thisHour = dayjs().hour() ;
+      console.log(thisHour);
+
+
+
+
+
+
+
+
+
+      
+
+      const apiKey = '450a51bd974a9515119fb201fd8bc095';
+      const url = 'https://api.openweathermap.org/data/2.5/weather?units=metric&q=';
+      
+      const searchBtn = document.querySelector('.search-button');
+      const inputBox = document.querySelector('.input-box');
+
+      let temperatureChart = null;
+
+      async function getWeather(cityName) {
+        // getting city coordinants lon and lat (can be deleted)
+
+        // getting future forcast in the next 12 hours
+        const forcastUrl = `https://api.weatherapi.com/v1/forecast.json?key=2ad43341daba4a438ff172755250808&q=${cityName}&hours=12`;
+        const forcastResponse = await fetch(forcastUrl);
+        const forcastData = await forcastResponse.json();
+        console.log(forcastData);
+
+
+        // getting current weather data in city
+        const response = await fetch(url+cityName+`&appid=${apiKey}`);
+        
+        if (response.status == 404){
+          document.querySelector('.invalid-msg').style.display = 'block';
+        }
+        else {
+          var data = await response.json();
+
+          document.querySelector('.temperature').innerHTML = Math.round(data.main.temp)+'°C';
+          document.querySelector('.condition').innerHTML = data.weather[0].main;
+          document.querySelector('.city').innerHTML = data.name;
+          document.querySelector('.humidity-col p').innerHTML = 'Humidity : '+data.main.humidity+' %';
+          document.querySelector('.wind-col p').innerHTML ='Wind speed : '+data.wind.speed+' Km/h';
+
+          document.querySelector('.weather').style.display = 'block' ;
+          document.querySelector('.invalid-msg').style.display = 'none';
+
+          if(data.weather[0].main == 'Clouds'){
+            document.querySelector('.weather-icon').src = 'new icons/clouds.png'
+          }
+          else if(data.weather[0].main == 'Clear'){
+            document.querySelector('.weather-icon').src = 'new icons/sun.png'
+          }
+          else if(data.weather[0].main == 'Snow'){
+            document.querySelector('.weather-icon').src = 'new icons/snowflake.png'
+          }
+          else if(data.weather[0].main == 'Rain'){
+            document.querySelector('.weather-icon').src = 'new icons/cloud-showers.png'
+          }
+          else if(data.weather[0].main == 'Drizzle'){
+            document.querySelector('.weather-icon').src = 'new icons/cloud-drizzle.png'
+          }
+          else if(data.weather[0].main == 'Thunderstorm'){
+            document.querySelector('.weather-icon').src = 'new icons/thunderstorm.png'
+          }
+
+
+        }
+
+
+
+
+        const hoursOfDayArray =[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23];
+        const tempArray = [];
+
+        forcastData.forecast.forecastday[0].hour.forEach((time)=>{
+          tempArray.push(time.temp_c);
+        })
+        console.log(tempArray);
+        console.log(hoursOfDayArray);
+
+        const highlightData = tempArray.map((temp, index) =>
+        index === thisHour ? temp : null
+        );
+
+
+
+
+
+
+        Chart.defaults.font.family = 'Cambria, serif';
+        Chart.defaults.font.size = 20;
+        Chart.defaults.font.weight = '500';
+
+
+
+        
+
+        function createTemperatureChart(labels, highlightData, data) {
+          // Destroy old chart if it exists
+          if (temperatureChart) {
+            temperatureChart.destroy();
+          }
+                
+
+          const ctx = document.querySelector('.temp-chart').getContext('2d');
+          temperatureChart = new Chart(ctx,{
+            type:'line',
+            data:{
+              labels: hoursOfDayArray ,
+              datasets:[{
+                label:'Temperature C°',
+                data: tempArray,
+                borderColor: 'rgba(255,255,255,0.9)',
+                backgroundColor: 'rgba(255,255,255,0.4)',
+                fill: true,
+                tension: 0.3,
+                pointRadius:4,
+                pointBackgroundColor:'#FFD700'
+              },
+              {
+                label: 'Current Hour',
+                data: highlightData,
+                borderColor: 'transparent',
+                pointBackgroundColor: 'limegreen', // green dot
+                pointBorderColor: '#fff',
+                pointRadius: 8,
+                pointHoverRadius: 10,
+                showLine: false // only dot no line
+              }
+            ]
+            },
+            options:{
+              responsive: true,
+              
+              scales: {
+                x: {
+                  ticks: {
+                    color: '#8A2BE2',
+                    stepSize:1,
+                    autoSkip: false
+                   }
+                },
+                y: {
+                  suggestedMin:16,
+                  suggestedMax:40,
+                  ticks: {
+                    callback: function(value) {
+                      return value + '°C';
+                    },
+                    color: 'teal' }
+                }
+              },
+              plugins: {
+                legend: { labels: { color: 'aqua' } }
+              }
+            }
+          })
+        };
+
+        createTemperatureChart(hoursOfDayArray,highlightData, tempArray);
+
+      }
+      searchBtn.addEventListener('click', ()=>{
+        getWeather(inputBox.value)
+      })
+
+      document.querySelector('.header input').addEventListener('keydown', (event)=>{
+        if(event.key === 'Enter'){
+          getWeather(inputBox.value);
+        }
+      });
+
+
+
+
+    </script>
+
+  </body>
+</html>
